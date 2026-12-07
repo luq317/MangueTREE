@@ -4,6 +4,25 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-07
+
+### Changed
+
+- New default colours: each species has its own distinct colour, the same in all charts and PDF reports. The other palettes of the sidebar still recolour the species.
+- Charts by species over time open stacked.
+
+### Added
+
+- Sidebar setting "Tallest trees in canopy height" (10, the default, or 3) on the single plot, multiple plots and temporal pages. It sets the canopy height and the Holdridge complexity index, and the exported tables state the number used.
+
+### Fixed
+
+- Temporal page error (`height_mean_m` not in index) with data that have no heights.
+- With live stems but no recorded height, height, canopy height and the Holdridge index are left blank instead of 0.
+- Charts with many plots: panels keep their size, legends stay below the plot names and list every plot, and the Jiménez chart shows names on hover only.
+- The ZIP of figures carries the name of the open tab, so a new download does not replace the previous one.
+- Tab icons also appear with older Streamlit versions.
+
 ## [1.3.1] - 2026-11-27
 
 ### Fixed

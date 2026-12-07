@@ -54,6 +54,7 @@ if uploaded and uploaded.name.lower().endswith(".xlsx"):
         sheet = st.sidebar.selectbox(t("single.sheet"), sheet_names,
                                      key=f"sheet_unica_{uploaded.name}_{uploaded.size}")
 RESOLVER = ui.sidebar_species_settings(st.sidebar)
+canopy_n = ui.sidebar_canopy(st.sidebar)
 delimiter = st.sidebar.text_input(t("single.delimiter"), ";", key="delim_unico")
 DEFAULT_AREA = 100.0
 area_parcela = st.sidebar.number_input(t("single.plot_area"), min_value=1.0,
@@ -148,7 +149,7 @@ ui.batch_png_button(_slot_lote, _dpi_lote)
 cond_faltante = st.session_state.get("mc_unica", "exclude")
 issues_unica = {"": validate(df, RESOLVER, missing_condition=cond_faltante)}
 ui.validation_banner(issues_unica, LANG)
-res = mc.analyze(df, area_final, RESOLVER, dbh_limits=limites,
+res = mc.analyze(df, area_final, RESOLVER, dbh_limits=limites, canopy_n=canopy_n,
                  plot_name=plot_name,
                  class_width=largura_classe, missing_condition=cond_faltante)
 res = ui.na_unidade(res)           # heights in the unit chosen in the sidebar (m or cm)

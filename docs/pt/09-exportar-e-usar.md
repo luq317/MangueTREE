@@ -3,7 +3,7 @@
 ## O que dá para salvar
 
 - **Um gráfico como figura:** ícone da câmera no gráfico (PNG).
-- **Todos os gráficos da aba:** **Figuras da aba aberta** no menu lateral (ZIP de PNG, de 150 a 600 DPI).
+- **Todos os gráficos da aba:** **Figuras da aba aberta** no menu lateral (ZIP de PNG, de 150 a 600 DPI). O nome do ZIP inclui o nome da aba.
 - **Os dados de um gráfico:** botão **Tabela do gráfico** (Excel, CSV ou TXT).
 - **Aba Exportar:** relatório em PDF no formato de artigo (com os gráficos da própria tela e a verificação dos dados no fim), Excel com todas as tabelas e CSV por tabela.
 

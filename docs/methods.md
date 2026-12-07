@@ -1,6 +1,6 @@
 # Methods
 
-This document gives every formula, convention and source used by MangueTREE v1.3.1, and the decisions that the sources do not settle. Notation: DBH in cm, $A$ is the plot area in m², $N$ is the number of stems. Page numbers refer to the works listed in the [References](#references).
+This document gives every formula, convention and source used by MangueTREE v1.4.0, and the decisions that the sources do not settle. Notation: DBH in cm, $A$ is the plot area in m², $N$ is the number of stems. Page numbers refer to the works listed in the [References](#references).
 
 ## 1. Field conventions
 
@@ -80,7 +80,7 @@ Pool et al. (1977, table 2, p. 204) compute two indices, one for stems with DBH 
 
 ## 6. Decisions and adaptations
 
-1. **Canopy height is an adaptation of Pool et al. (1977).** Pool et al. (p. 195) used the height of the tallest tree in each 5 × 10 m subplot. MangueTREE has no subplot information in the data, so it uses the mean of the 10 tallest live heights of the plot. The number of trees is configurable (`canopy_n` in `calc.analyze` and `calc.structural_summary`). We did not find this rule in any of the sources.
+1. **Canopy height is an adaptation of Pool et al. (1977).** Pool et al. (p. 195) used the height of the tallest tree in each 5 × 10 m subplot. MangueTREE has no subplot information in the data, so it uses the mean of the 10 tallest live heights of the plot by default. The user can choose 3 instead on the analysis pages (setting "Tallest trees in canopy height"), and `canopy_n` in `calc.analyze` and `calc.structural_summary` takes any positive number. The exported tables state the number used. We did not find this rule in any of the sources.
 2. **Two Holdridge indices, with consistent cutoffs.** Each index uses the same set of stems for $d$ and $b$, as in Pool et al. (1977). The count of species $s$ comes from identified species only.
 3. **Heights of live stems only**, as described in section 1.
 4. **Stems without an identified species.** Stems whose species is unknown or ambiguous (for example a genus abbreviation with no regional default) are counted in density, basal area, DBH classes and the Holdridge $d$ and $b$. They appear as "Unidentified" in the DBH-class tables and in the composition charts. They are excluded from the phytosociology table, which lists identified species only (including its denominators), and from species richness.

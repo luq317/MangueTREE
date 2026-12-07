@@ -146,6 +146,26 @@ def _layout(fig, estilos, titulo=None):
     return _ordena_tracos(fig)
 
 
+MANY_PLOTS = 8      # above this, a side legend scrolls and hides plots
+SYMBOLS = ("circle", "square", "diamond", "triangle-up", "x")
+
+
+def _min_height(fig, height):
+    """Height (px) the figure needs to stay readable; ``show`` does not go below it by default."""
+    fig.update_layout(height=int(height), meta={**(fig.layout.meta or {}), "mt_min_height": int(height)})
+
+
+def _legend_below(fig, n_items, plot_px, under_px, per_row):
+    """Legend under the chart, placed in pixels: ``under_px`` is the room for the tick labels
+    and the x axis title, so the legend never lies on them."""
+    legend_px = 20 * -(-n_items // per_row) + 16
+    fig.update_layout(legend=dict(orientation="h", yanchor="top", y=-under_px / plot_px, x=0,
+                                  xanchor="left", font=dict(size=10), traceorder="normal"),
+                      margin=dict(t=46, b=under_px + legend_px))
+    fig.update_xaxes(automargin=False)
+    _min_height(fig, 46 + plot_px + under_px + legend_px)
+
+
 def add_seal(fig):
     """MangueTREE seal in the lower right corner, below the chart (outside the axes)."""
     meta = fig.layout.meta or {}
@@ -309,7 +329,7 @@ def _num(value, decimals, lang):
 num = _num      # public alias: number text with the decimal separator of ``lang``
 
 
-COUNT_COLUMNS = ("plot_area_m2", "n_species_live",
+COUNT_COLUMNS = ("plot_area_m2", "canopy_n", "n_species_live",
                  "n_dead_no_dbh", "n_live_no_dbh", "n_live", "n_dead", "n_stems", "n_live_trees",
                  "live_trees_start", "live_trees_end", "survivors", "deaths", "recruits")
 
@@ -745,16 +765,23 @@ def fig_jimenez(df, estilos, lang=None, text="plot", group=None, log=False):
     fig.add_trace(go.Scatter(x=xs, y=mc.jimenez_density_ha(xs), mode="lines", name=i18n.t("chart.jimenez_curve", lang),
                              line=dict(color="#5F726A", width=1.6), hoverinfo="skip"))
     cores = estilos["paleta"]
+    crowded = len(d) > 30                        # names on the points would pile up: hover only
     for i, (g, sub) in enumerate(d.groupby(group, sort=False)):
+        names = sub[text].astype(str)
         fig.add_trace(go.Scatter(
-            x=sub["mean_dbh_cm"], y=sub["density_live_ha"], mode="markers+text",
-            text=sub[text].astype(str), textposition="top center", name=str(g),
-            marker=dict(size=11, color=cores[i % len(cores)])))
+            x=sub["mean_dbh_cm"], y=sub["density_live_ha"], mode="markers" if crowded else "markers+text",
+            text=None if crowded else names, hovertext=names if crowded else None,
+            textposition="top center", name=str(g),
+            marker=dict(size=11, color=cores[i % len(cores)],
+                        symbol=SYMBOLS[(i // len(cores)) % len(SYMBOLS)])))
     fig.update_layout(xaxis_title=label("mean_dbh_cm", lang), yaxis_title=label("density_live_ha", lang))
     if log:
         fig.update_xaxes(type="log")
         fig.update_yaxes(type="log")
-    return _layout(fig, estilos, i18n.t("chart.jimenez", lang))
+    fig = _layout(fig, estilos, i18n.t("chart.jimenez", lang))
+    if len(fig.data) - 1 > MANY_PLOTS:
+        _legend_below(fig, len(fig.data), 380, 55, per_row=6)
+    return fig
 
 
 def show_jimenez(container, df, estilos, key, lang=None, text="plot", group=None):
@@ -863,17 +890,19 @@ def fig_species_plots_stacked(df_long, estilos, ylabel, chart="stack", show_valu
                 if show_values else None, textposition="inside",
                 marker=dict(color=cor if cond == "live" else "white", line=dict(color=cor, width=1.2),
                             pattern=dict(shape=pattern, fgcolor=cor, size=6, solidity=0.35))))
-    fig.update_layout(barmode="stack", xaxis_title=label("plot", lang),
+    fig.update_layout(barmode="stack", showlegend=True, xaxis_title=label("plot", lang),
                       yaxis_title=(i18n.t("temporal.chart.stack100", lang) + " · " + ylabel)
                       if chart == "stack100" else ylabel)
     if chart == "stack100":
         fig.update_yaxes(range=[0, 100], ticksuffix="%")
     fig = _layout(fig, estilos, i18n.t("chart.species_by_plot", lang))
-    n_sp = df["species"].nunique()
-    fig.update_layout(legend=dict(orientation="h", yanchor="top", y=-0.18, x=0, xanchor="left",
-                                  entrywidth=0.5, entrywidthmode="fraction", font=dict(size=10),
-                                  traceorder="normal"),
-                      margin=dict(b=40 + 22 * n_sp), height=380 + 22 * n_sp)
+    longest = max(len(str(p)) for p in plots)
+    vertical = len(plots) > MANY_PLOTS or len(plots) * longest > 60
+    if vertical:
+        fig.update_xaxes(tickangle=-90)
+    # live and dead of a species share a legend row
+    _legend_below(fig, len(fig.data), 340, (7 * longest if vertical else 14) + 45, per_row=2)
+    fig.update_layout(legend=dict(entrywidth=0.5, entrywidthmode="fraction"))
     return fig
 
 
@@ -1098,6 +1127,9 @@ def resumo_para_df(res, lang=None):
         if key in res.get("complexity", {}):
             linhas.append({label("parameter", lang): label(lab, lang),
                            label("value", lang): round(res["complexity"][key]["ci"], 3)})
+    if "canopy_n" in res:
+        linhas.append({label("parameter", lang): label("canopy_n", lang),
+                       label("value", lang): int(res["canopy_n"])})
     pcol, vcol = label("parameter", lang), label("value", lang)
     # build the value column as object, or pandas would turn the counts into floats
     return pd.DataFrame({pcol: [x[pcol] for x in linhas],
@@ -1460,6 +1492,18 @@ def sidebar_species_settings(container):
     return resolver
 
 
+CANOPY_CHOICES = (10, 3)
+
+
+def sidebar_canopy(container):
+    """How many of the tallest live trees make the canopy height (10 by default, or 3).
+    The canopy height enters the Holdridge complexity index."""
+    import streamlit as st
+    lang = i18n.get_lang()
+    return container.selectbox(i18n.t("sidebar.canopy_n", lang), CANOPY_CHOICES, key="canopy_n",
+                               help=i18n.t("sidebar.canopy_n_help", lang))
+
+
 def settings_signature():
     """(region, species-table hash) of the current sidebar settings."""
     import streamlit as st
@@ -1533,6 +1577,7 @@ def fig_series(df, estilos, y, view="plots", chart="line", lang=None, gaps=False
         for i, p in enumerate(plots):
             sub = df if p is None else df[df["plot"] == p]
             sub = sub.sort_values("year")
+            symbol = SYMBOLS[(i // len(cores)) % len(SYMBOLS)]    # colours repeat, shapes do not
             nome = str(p) if p is not None else label(y, lang)
             cor = cores[i % len(cores)]
             err = sub[sd_col].fillna(0) if sd_col else None
@@ -1542,10 +1587,10 @@ def fig_series(df, estilos, y, view="plots", chart="line", lang=None, gaps=False
                                      orientation="h" if horiz else "v", **_err(err)))
             elif base == "markers":
                 fig.add_trace(go.Scatter(x=sub["year"], y=sub[y], mode="markers", name=nome,
-                                         marker=dict(color=cor, size=9), **_err(err)))
+                                         marker=dict(color=cor, size=9, symbol=symbol), **_err(err)))
             else:
                 fig.add_trace(go.Scatter(x=sub["year"], y=sub[y], mode="lines+markers", name=nome,
-                                         line=dict(color=cor), **_err(err)))
+                                         line=dict(color=cor), marker=dict(symbol=symbol), **_err(err)))
         fig.update_layout(barmode="group", showlegend=len(plots) > 1)
     if horiz:
         fig.update_layout(xaxis_title=label(y, lang), yaxis_title=label("year", lang))
@@ -1554,11 +1599,15 @@ def fig_series(df, estilos, y, view="plots", chart="line", lang=None, gaps=False
         for tr in fig.data:                      # category axis: years as text
             if getattr(tr, "y", None) is not None:
                 tr.y = [str(int(v)) for v in tr.y]
-        return _layout(fig, estilos, label(y, lang))
-    fig.update_layout(xaxis_title=label("year", lang), yaxis_title=label(y, lang))
-    # the mean ± SD band needs a numeric axis
-    return _year_axis(_layout(fig, estilos, label(y, lang)), df,
-                      gaps=gaps or (view == "mean" and base == "line" and len(plots) > 1))
+        fig = _layout(fig, estilos, label(y, lang))
+    else:
+        fig.update_layout(xaxis_title=label("year", lang), yaxis_title=label(y, lang))
+        # the mean ± SD band needs a numeric axis
+        fig = _year_axis(_layout(fig, estilos, label(y, lang)), df,
+                         gaps=gaps or (view == "mean" and base == "line" and len(plots) > 1))
+    if view != "mean" and len(plots) > MANY_PLOTS:
+        _legend_below(fig, len(plots), 340, 70, per_row=6)
+    return fig
 
 
 def palette_species_colors(species, estilos):
@@ -1663,29 +1712,35 @@ def fig_species_by_plot_panels(df_esp, estilos, metric, chart="stack", show_valu
     from plotly.subplots import make_subplots
     lang = _lang(lang)
     plots = list(dict.fromkeys(df_esp["plot"]))
-    ncol = min(len(plots), 3)
+    ncol = min(len(plots), 3 if len(plots) <= 9 else 4)
     nrow = int(np.ceil(len(plots) / ncol))
+    # sizes in pixels: a fraction of the height squashes the panels when there are many rows
+    panel_px, gap_px = 220, 85
+    area_px = nrow * panel_px + (nrow - 1) * gap_px
     fig = make_subplots(rows=nrow, cols=ncol, subplot_titles=[str(p) for p in plots],
-                        shared_yaxes=True, horizontal_spacing=0.04, vertical_spacing=0.14)
+                        shared_yaxes=True, horizontal_spacing=0.04,
+                        vertical_spacing=gap_px / area_px if nrow > 1 else 0.0)
+    in_legend = set()
     for i, p in enumerate(plots):
         sub = fig_species_series(df_esp[df_esp["plot"] == p], estilos, metric, chart, show_values, lang, gaps)
         if sub is None:
             continue
         for tr in sub.data:
-            tr.showlegend = i == 0
+            tr.showlegend = tr.name not in in_legend      # a species may be absent from plot 1
+            tr.legendgroup = tr.name
+            in_legend.add(tr.name)
             fig.add_trace(tr, row=i // ncol + 1, col=i % ncol + 1)
         fig.update_xaxes(type="category" if not gaps else "linear", row=i // ncol + 1, col=i % ncol + 1,
                          tickangle=-45)
-    fig.update_layout(barmode="stack" if chart != "bar" else "group",
-                      height=330 * nrow + 120,
-                      legend=dict(orientation="h", yanchor="top", y=-0.12, x=0, xanchor="left",
-                                  entrywidth=0.5, entrywidthmode="fraction", font=dict(size=10),
-                                  traceorder="normal"))
+    fig.update_layout(barmode="stack" if chart != "bar" else "group")
     if chart == "stack100":
         fig.update_yaxes(range=[0, 100], ticksuffix="%")
     title = (i18n.t(f"temporal.metric.{metric}", lang) if metric in LIVE_DEAD_METRICS
              else i18n.t("chart.by_species", lang, metric=label(metric, lang)))
-    return _layout(fig, estilos, title)
+    fig = _layout(fig, estilos, title)
+    _legend_below(fig, len(in_legend), area_px, 55, per_row=2)
+    fig.update_layout(legend=dict(entrywidth=0.5, entrywidthmode="fraction"))
+    return fig
 
 
 def fig_one_species_plots(df_esp, estilos, species, metric, lang=None, gaps=False, show_values=False):
@@ -1924,13 +1979,18 @@ def show(container, fig, key, estilos=None, barra=None, comum=None, gid=None, bo
     has_bars = any(getattr(tr, "type", "") == "bar" for tr in fig.data)
     novos = {}
     w = None
+    page_h = int(estilos.get("height") or 450)
+    need = int((fig.layout.meta or {}).get("mt_min_height", 0) if isinstance(fig.layout.meta, dict) else 0)
+    default_h = max(int(estilos.get("height") or fig.layout.height or 450), need)
     if comum is not None:
-        h = int(comum.get("h") or estilos.get("height") or fig.layout.height or 450)
+        h = int(comum.get("h") or default_h)
+        if h == page_h:                          # not changed by the user
+            h = max(h, need)
         bw = comum.get("bw") if has_bars else None
         ymin, ymax = comum.get("ymin", {}).get(gid, ""), comum.get("ymax", {}).get(gid, "")
         barra = None
     elif not botoes:                              # chart without the Adjust and Table buttons
-        h = int(estilos.get("height") or fig.layout.height or 450)
+        h = default_h
         bw, ymin, ymax = None, "", ""
         barra = None
     else:
@@ -1940,8 +2000,8 @@ def show(container, fig, key, estilos=None, barra=None, comum=None, gid=None, bo
                                         vertical_alignment="bottom")
         with barra.popover(T("chart.adjust"), icon=":material/tune:"):
             ca, cb = st.columns(2)
-            h = ca.number_input(T("style.height"), 200, 1600, int(estilos.get("height") or fig.layout.height or 450),
-                                step=10, key=f"adjh_{key}")
+            h = ca.number_input(T("style.height"), 200, max(4000, default_h), default_h,
+                                step=10, key=f"adjh_{key}_{need}")
             full = cb.checkbox(T("style.full_width"), value=estilos.get("width") is None, key=f"adjfull_{key}")
             w = None if full else cb.number_input(T("style.width"), 300, 2400, int(estilos.get("width") or 800),
                                                   step=10, key=f"adjw_{key}")
@@ -2022,6 +2082,8 @@ function zip(files){const enc=new TextEncoder();let parts=[],central=[],off=0;
  const size=central.reduce((s,a)=>s+a.length,0);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);
  e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,size,true);e.setUint32(16,off,true);
  return new Blob([...parts,...central,new Uint8Array(e.buffer)],{type:'application/zip'})}
+function slug(t){return String(t).replace(/<[^>]+>/g,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)}
+function zipName(base,tab){const t=slug(tab);return t?base.replace(/\.zip$/,'')+'_'+t+'.zip':base}
 async function png(gd,scale){const w=gd._fullLayout.width,h=gd._fullLayout.height;const cv=document.createElement('canvas');
  cv.width=Math.round(w*scale);cv.height=Math.round(h*scale);const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
  for(const svg of gd.querySelectorAll('svg.main-svg')){const s=svg.cloneNode(true);s.setAttribute('xmlns','http://www.w3.org/2000/svg');
@@ -2037,7 +2099,8 @@ document.getElementById('go').onclick=async()=>{const st=document.getElementById
  for(const gd of plots){let t=(gd._fullLayout.title&&gd._fullLayout.title.text)||(FIGNAME+'-'+i);
   t=t.replace(/<[^>]+>/g,'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);
   files.push({name:(PREFIX?PREFIX+'_':'')+String(i).padStart(2,'0')+'_'+t+'.png',data:await png(gd,SCALE)});i++}
- const a=document.createElement('a');a.href=URL.createObjectURL(zip(files));a.download=ZIPNAME;document.body.appendChild(a);a.click();
+ const a=document.createElement('a');a.href=URL.createObjectURL(zip(files));const id=panel.getAttribute&&panel.getAttribute('aria-labelledby');const tab=id&&doc.getElementById(id);
+ a.download=zipName(ZIPNAME,tab?tab.textContent:'');document.body.appendChild(a);a.click();
  st.textContent=MSG_DONE.replace('{n}',files.length)};
 """
 

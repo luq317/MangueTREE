@@ -39,6 +39,7 @@ st.caption(t("multi.see_temporal"))
 ui.icon_heading(st.sidebar, "configuracoes", t("sidebar.settings"))
 uploaded = st.sidebar.file_uploader(t("sidebar.excel_file"), type=["xlsx"], key="upload_multi")
 RESOLVER = ui.sidebar_species_settings(st.sidebar)
+canopy_n = ui.sidebar_canopy(st.sidebar)
 
 if not uploaded:
     ui.icon_note(st, "enviar", t("multi.upload_prompt"))
@@ -93,7 +94,7 @@ if limites[0] >= limites[1]:
 # para troncos sem condição mudam); guarda em session_state para que os seletores
 # dos gráficos atualizem ao vivo sem precisar reexecutar.
 cond_faltante = st.session_state.get("mc_multi", "exclude")
-cfg_sig = (ui.settings_signature(), cond_faltante)
+cfg_sig = (ui.settings_signature(), cond_faltante, canopy_n)
 if submitted or (st.session_state.get("multi_resultados")
                  and st.session_state.get("multi_sig") != cfg_sig):
     resultados = []
@@ -108,7 +109,7 @@ if submitted or (st.session_state.get("multi_resultados")
             if df.empty:
                 ignoradas[aba] = "no_data"
                 continue
-            res = mc.analyze(df, area, RESOLVER, dbh_limits=limites, plot_name=aba,
+            res = mc.analyze(df, area, RESOLVER, dbh_limits=limites, plot_name=aba, canopy_n=canopy_n,
                              missing_condition=cond_faltante)
             if res["summary"]["n_stems"] == 0:
                 ignoradas[aba] = "no_stems"
@@ -155,6 +156,7 @@ for res in resultados:
         "height_mean_m": r["height_mean_m"],
         "height_sd_m": r["height_sd_m"],
         "canopy_height_m": r["canopy_height_m"],
+        "canopy_n": res["canopy_n"],
         "density_live_ha": r["density_live_ha"],
         "n_live": r["n_live"],
         "ba_live_ha": r["ba_live_ha"],

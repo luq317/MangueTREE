@@ -18,7 +18,7 @@ At the top, the flag switches between Portuguese and English. Below it are the p
 - **DBH class cutoffs.** Two values in cm (2.5 and 10 by default) that define three classes and the two Holdridge indices.
 - **Plot area.** Read from the spreadsheet when possible. The default area (100 m²) is used only when the spreadsheet has none, and the check warns.
 - **Height unit.** Metres or centimetres. It applies to tables, charts, exports and the PDF report.
-- **Style.** Colour palette (MangueTREE keeps one colour per species), the MangueTREE seal on charts and **Chart settings**: title and axis font, bar width and size of all the charts of the page.
+- **Style.** Colour palette (MangueTREE, the default, gives each species its own colour, the same in every chart; the other palettes recolour the species), the MangueTREE seal on charts and **Chart settings**: title and axis font, bar width and size of all the charts of the page.
 
 ## On each chart
 

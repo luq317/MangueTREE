@@ -62,6 +62,7 @@ ui.icon_heading(st.sidebar, "configuracoes", t("sidebar.settings"))
 uploads = st.sidebar.file_uploader(t("sidebar.excel_file"), type=["xlsx"], key="upload_temp",
                                    accept_multiple_files=True, help=t("temporal.files_hint"))
 RESOLVER = ui.sidebar_species_settings(st.sidebar)
+canopy_n = ui.sidebar_canopy(st.sidebar)
 
 if not uploads:
     ui.icon_note(st, "enviar", t("temporal.upload_prompt"))
@@ -145,7 +146,7 @@ if limites[0] >= limites[1]:
     st.stop()
 
 cond_faltante = st.session_state.get("mc_temp", "exclude")
-cfg_sig = (ui.settings_signature(), cond_faltante, limites)
+cfg_sig = (ui.settings_signature(), cond_faltante, limites, canopy_n)
 if submitted or (st.session_state.get("temp_serie") is not None
                  and st.session_state.get("temp_sig") != cfg_sig):
     resultados = []
@@ -162,7 +163,7 @@ if submitted or (st.session_state.get("temp_serie") is not None
                 if df.empty:
                     ignoradas[rotulo] = "no_data"
                     continue
-                res = mc.analyze(df, area, RESOLVER, dbh_limits=limites, plot_name=aba,
+                res = mc.analyze(df, area, RESOLVER, dbh_limits=limites, plot_name=aba, canopy_n=canopy_n,
                                  missing_condition=cond_faltante)
                 if res["summary"]["n_stems"] == 0:
                     ignoradas[rotulo] = "no_stems"
@@ -205,10 +206,19 @@ if submitted or (st.session_state.get("temp_serie") is not None
     # counts as zero there
     df_serie = (pd.DataFrame(serie).groupby(["plot", "year"], as_index=False, sort=True)
                 .mean(numeric_only=True))
+    if not any(r["data"]["height"].notna().any() for r in resultados):
+        # no height anywhere in the files: a survey with only dead stems is blank too, not 0 m
+        for _c in df_serie.columns:
+            if _c.startswith(("height_", "canopy_height", "complexity_")):
+                df_serie[_c] = float("nan")
     df_esp = pd.concat(esp, ignore_index=True)
     df_esp = (df_esp.pivot_table(index=["plot", "year"], columns="species",
                                  values=list(mc.SPECIES_METRICS), aggfunc="mean")
               .stack(level="species", future_stack=True).reset_index())
+    # pivot_table drops metrics that are blank everywhere (data without heights)
+    for _c in mc.SPECIES_METRICS:
+        if _c not in df_esp.columns:
+            df_esp[_c] = float("nan")
     zero = [c for c in mc.SPECIES_METRICS if not c.startswith(("mean_", "height_", "canopy_", "rel_"))]
     df_esp[zero] = df_esp[zero].fillna(0.0)
     df_esp = df_esp.dropna(subset=["n_stems"])
@@ -318,8 +328,8 @@ with tabs[1]:
         opcoes_e = list(ui.LIVE_DEAD_METRICS) + list(mc.SPECIES_METRICS)
         met_e = ui.escolha_param(bar_e, t("temporal.species_metric"), opcoes_e, "met_esp_temp",
                                  index=opcoes_e.index("live_dead_ba"), lang=LANG, width=230)
-        tipo = bar_e.selectbox(t("temporal.chart"), ("line", "bar", "stack", "stack100"), width=200,
-                               index=2, key="tipo_esp_temp",
+        tipo = bar_e.selectbox(t("temporal.chart"), ("stack", "stack100", "line", "bar"), width=200,
+                               index=0, key="tipo_esp_temp",
                                format_func=lambda k: t(f"temporal.chart.{k}"))
         if MULTI:
             _rot = {"__side__": t("temporal.side_by_side"), "__one__": t("temporal.one_species"),

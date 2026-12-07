@@ -42,7 +42,25 @@ from manguetree.validation import is_blank, normalise_condition as _normalise_co
 # 1. SPECIES COLOURS
 # ---------------------------------------------------------------------------
 # Species resolution lives in manguetree.species (regional species table).
-# Colour per genus (consistent across charts)
+# One fixed colour per species, the same in every chart, report and site. Species outside
+# this table fall back to the genus hue below.
+SPECIES_PALETTE = {
+    "Rhizophora mangle": "#2CA02C", "Rhizophora racemosa": "#98DF8A",
+    "Rhizophora x harrisonii": "#145A14", "Rhizophora harrisonii": "#145A14",
+    "Rhizophora apiculata": "#0B1F66", "Rhizophora mucronata": "#E377C2", "Rhizophora stylosa": "#17BECF",
+    "Avicennia germinans": "#1F77B4", "Avicennia schaueriana": "#8C564B", "Avicennia bicolor": "#AEC7E8",
+    "Avicennia marina": "#9467BD", "Avicennia alba": "#556B2F", "Avicennia officinalis": "#800080",
+    "Laguncularia racemosa": "#FF7F0E", "Conocarpus erectus": "#BCBD22",
+    "Pelliciera rhizophorae": "#5254A3", "Pelliciera benthamii": "#9C9EDE",
+    "Excoecaria agallocha": "#D62728", "Xylocarpus granatum": "#FFD92F", "Xylocarpus moluccensis": "#FF1493",
+    "Bruguiera gymnorrhiza": "#6A3D9A", "Bruguiera cylindrica": "#B2DF8A", "Bruguiera sexangula": "#000000",
+    "Ceriops tagal": "#FB9A99", "Lumnitzera littorea": "#00A087", "Lumnitzera racemosa": "#CAB2D6",
+    "Aegiceras corniculatum": "#00CED1", "Intsia bijuga": "#A65628", "Schinus terebinthifolius": "#7F0000",
+    "Myrsine cubana": "#006D2C", "Ficus sp.": "#B15928", "Persea borbonia": "#A6CEE3",
+    "Annona glabra": "#FDBF6F", "Baccharis sp.": "#C49C94", "Sideroxylon foetidissimum": "#2F4F4F",
+}
+
+# Colour per genus (species outside SPECIES_PALETTE)
 GENUS_COLORS = {
     "Rhizophora":   "#2E8B57",   # sea green
     "Avicennia":    "#E4A11B",   # amber
@@ -71,9 +89,11 @@ def _shade(hex_color, factor):
 
 
 def species_color(name):
-    """Colour of a species: the genus hue, with a fixed distinct shade per species."""
+    """Colour of a species: the fixed one of SPECIES_PALETTE; otherwise the genus hue."""
     if not isinstance(name, str) or not name.strip() or name == UNIDENTIFIED_LABEL:
         return GENUS_COLORS["Indeterminada"]
+    if name in SPECIES_PALETTE:
+        return SPECIES_PALETTE[name]
     base = GENUS_COLORS.get(name.split()[0], GENUS_COLORS["Indeterminada"])
     if name in _SPECIES_SHADES:
         factor = _SPECIES_SHADES[name]
@@ -233,11 +253,13 @@ def structural_summary(d, plot_area_m2, canopy_n=10):
     # height for dead trees; Estrada et al. 2013). Canopy height = mean of the
     # ``canopy_n`` tallest live heights (an adaptation; see the paper).
     h = live["height"].dropna()
-    h_mean = float(h.mean()) if not h.empty else 0.0
-    h_sd = float(h.std()) if len(h) > 1 else 0.0
-    h_min = float(h.min()) if not h.empty else 0.0
-    h_max = float(h.max()) if not h.empty else 0.0
-    h_canopy = float(h.nlargest(int(canopy_n)).mean()) if not h.empty else 0.0
+    # live stems but no height recorded: unknown (blank), not 0 m
+    no_h = np.nan if n_live else 0.0
+    h_mean = float(h.mean()) if not h.empty else no_h
+    h_sd = float(h.std()) if len(h) > 1 else (0.0 if not h.empty else no_h)
+    h_min = float(h.min()) if not h.empty else no_h
+    h_max = float(h.max()) if not h.empty else no_h
+    h_canopy = float(h.nlargest(int(canopy_n)).mean()) if not h.empty else no_h
 
     mean_dbh = quadratic_mean_dbh(ba_live, density_live)
 
@@ -492,6 +514,7 @@ def analyze(df, plot_area_m2, resolver, dbh_limits=(2.5, 10.0), unit_col=None,
     return {
         "data": d,
         "plot_name": plot_name,
+        "canopy_n": int(canopy_n),
         "summary": summary,
         "importance": importance,
         "dbh_density": dbh_density,
@@ -505,7 +528,7 @@ def analyze(df, plot_area_m2, resolver, dbh_limits=(2.5, 10.0), unit_col=None,
 
 # Columns of the comparison / time-series tables that are labels or plot attributes,
 # not metrics: kept in the tables, left out of metric selectors, radar and PDF figures.
-NON_METRIC_COLUMNS = ("plot", "year", "plot_area_m2")
+NON_METRIC_COLUMNS = ("plot", "year", "plot_area_m2", "canopy_n")
 
 
 def metric_columns(df):
@@ -542,6 +565,7 @@ def plot_parameters(res, dbh_limits=(2.5, 10.0)):
         "density_total_ha", "ba_live_ha", "ba_dead_ha", "ba_total_ha", "n_live", "n_dead",
         "n_stems", "n_live_trees", "stems_per_tree", "mortality_stems_pct",
         "mortality_ba_pct", "n_species_live") if k in s}
+    out["canopy_n"] = res.get("canopy_n", 10)
     out["complexity_2_5"] = res["complexity"]["dbh_gt_2.5"]["ci"]
     out["complexity_10"] = res["complexity"]["dbh_gt_10"]["ci"]
     no_dbh = d[~(d["dbh"].fillna(0) > 0)]
@@ -571,7 +595,7 @@ SPECIES_METRICS = (
 )
 
 
-def species_parameters(res, canopy_n=10):
+def species_parameters(res, canopy_n=None):
     """Every per-species parameter of one analysis (one row per species).
 
     Densities and basal areas per hectare (live, dead, total), the contribution (%)
@@ -579,6 +603,7 @@ def species_parameters(res, canopy_n=10):
     quadratic mean DBH and the heights of the live stems, and the relative density
     and dominance of the phytosociology table.
     """
+    canopy_n = canopy_n or res.get("canopy_n", 10)
     d = _valid(res["data"])
     ft = _ft(res["summary"]["plot_area_m2"])
     tot = {}

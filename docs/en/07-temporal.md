@@ -17,7 +17,7 @@ Use this page to follow plots over the years.
 *Evolution tab (screenshot of the app interface in English)*
 
 
-**By species.** Parameters by species, opening on live and dead basal area. Lines, columns, stacked or 100% stacked, with optional values. With several plots: plots side by side, one species with the plots side by side, the difference between two plots, the mean or one plot. Species always appear in the same order (Rhizophora, Avicennia, Laguncularia, Conocarpus, others, unidentified last).
+**By species.** Parameters by species, opening on live and dead basal area. The chart opens as stacked columns; 100% stacked, lines and columns are also available, with optional values. With several plots: plots side by side, one species with the plots side by side, the difference between two plots, the mean or one plot. Species always appear in the same order (Rhizophora, Avicennia, Laguncularia, Conocarpus, others, unidentified last).
 
 ![By species tab](../images/manual/13-temporal-especie.png)
 

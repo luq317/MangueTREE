@@ -130,13 +130,15 @@ def summary_panel(res, theme="light", lang=None, colors=None, fmt="png", dpi=200
            f"± {_fmt(s['height_sd_m'], 2, lang)} {_un.altura_unidade()}",
            T("dashboard.height_sub", canopy=_fmt(s["canopy_height_m"], 2, lang), u=_un.altura_unidade()))
     ax = fig.add_axes([r[0] + 0.02, r[1] + 0.05, r[2] - 0.04, 0.13])
-    hmax = max(s.get("height_max_m") or 0, s.get("canopy_height_m") or 0, 1) * 1.15
+    tem_h = bool(np.isfinite(s["height_mean_m"]))
+    hmax = max(s["height_max_m"], s["canopy_height_m"], 1) * 1.15 if tem_h else 1.15
     m_, sd = s["height_mean_m"] or 0, s["height_sd_m"] or 0
     ax.plot([0, hmax], [0, 0], color=th["track"], lw=12, solid_capstyle="round")
-    ax.plot([max(m_ - sd, 0), m_ + sd], [0, 0], color=th["accent"], lw=12, solid_capstyle="round")
-    ax.scatter([m_], [0], s=160, color=th["ink"], edgecolor=th["card"], linewidth=2.5, zorder=3)
-    ax.plot([s["canopy_height_m"]] * 2, [-0.6, 0.6], ls="--", color=th["ink"], lw=1.5)
-    ax.text(s["canopy_height_m"], 0.75, T("dashboard.canopy"), fontsize=9, color=th["muted"], ha="center")
+    if tem_h:                                      # no recorded height: empty track only
+        ax.plot([max(m_ - sd, 0), m_ + sd], [0, 0], color=th["accent"], lw=12, solid_capstyle="round")
+        ax.scatter([m_], [0], s=160, color=th["ink"], edgecolor=th["card"], linewidth=2.5, zorder=3)
+        ax.plot([s["canopy_height_m"]] * 2, [-0.6, 0.6], ls="--", color=th["ink"], lw=1.5)
+        ax.text(s["canopy_height_m"], 0.75, T("dashboard.canopy"), fontsize=9, color=th["muted"], ha="center")
     ax.set_ylim(-1, 1.2); ax.set_xlim(-hmax * 0.02, hmax)
     ax.set_yticks([]); [sp_.set_visible(False) for sp_ in ax.spines.values()]
     ax.tick_params(colors=th["muted"], labelsize=8, length=0); ax.set_facecolor(th["card"])
@@ -309,7 +311,8 @@ def panel_html(res, theme="light", lang=None, colors=None, subtitle=""):
                f'<text x="{W/2}" y="129" class="a">{_esc(T("dashboard.dbh_axis"))}</text></svg>')
 
     # height
-    hmax = max(s.get("height_max_m") or 0, s.get("canopy_height_m") or 0, 1) * 1.1
+    tem_h = bool(np.isfinite(s["height_mean_m"]))
+    hmax = max(s["height_max_m"], s["canopy_height_m"], 1) * 1.1 if tem_h else 1.1
     X = lambda val: 8 + 314 * val / hmax
     m_, sd, cn = s["height_mean_m"] or 0, s["height_sd_m"] or 0, s["canopy_height_m"] or 0
     tv = np.linspace(0, np.floor(hmax), 4).round()
@@ -323,6 +326,10 @@ def panel_html(res, theme="light", lang=None, colors=None, subtitle=""):
              f'<circle cx="{X(m_):.1f}" cy="60" r="9" fill="{th["ink"]}" stroke="{th["card"]}" stroke-width="3"/></g>'
              f'<line x1="{X(cn):.1f}" x2="{X(cn):.1f}" y1="38" y2="82" stroke="{th["ink"]}" stroke-width="2" stroke-dasharray="4 3"/>'
              f'<text x="{X(cn):.1f}" y="32" class="a">{_esc(T("dashboard.canopy"))} {F(cn, 2)} {_un.altura_unidade()}</text>{ticks}</svg>')
+
+    if not tem_h:                                  # no recorded height: empty track only
+        h_svg = (f'<svg viewBox="0 0 330 110" width="100%"><line x1="8" x2="322" y1="60" y2="60" '
+                 f'stroke="{th["track"]}" stroke-width="14" stroke-linecap="round"/></svg>')
 
     # live density by species
     seg, x0 = "", 0.0

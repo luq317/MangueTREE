@@ -17,7 +17,7 @@ Use esta página para acompanhar parcelas ao longo dos anos.
 *Aba Evolução (captura com a interface em inglês)*
 
 
-**Por espécie.** Parâmetros por espécie, abrindo com a área basal viva e morta. Linhas, colunas, empilhadas ou empilhadas em 100%, com valores opcionais. Com várias parcelas: parcelas lado a lado, uma espécie com as parcelas lado a lado, a diferença entre duas parcelas, a média ou uma parcela. As espécies aparecem sempre na mesma ordem (Rhizophora, Avicennia, Laguncularia, Conocarpus, outras, não identificada por último).
+**Por espécie.** Parâmetros por espécie, abrindo com a área basal viva e morta. O gráfico abre em colunas empilhadas; há também empilhadas em 100%, linhas e colunas, com valores opcionais. Com várias parcelas: parcelas lado a lado, uma espécie com as parcelas lado a lado, a diferença entre duas parcelas, a média ou uma parcela. As espécies aparecem sempre na mesma ordem (Rhizophora, Avicennia, Laguncularia, Conocarpus, outras, não identificada por último).
 
 ![Aba Por espécie](../images/manual/13-temporal-especie.png)
 

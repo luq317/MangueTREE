@@ -52,6 +52,6 @@ Logo acima das abas aparece uma linha com o número de erros e avisos da planilh
 
 ## Como ler
 
-- Altura vem só de troncos vivos. A altura do dossel é a média das 10 maiores alturas vivas.
+- Altura vem só de troncos vivos. A altura do dossel é a média das 10 maiores alturas vivas; a opção "Árvores mais altas no dossel", na barra lateral, muda para 3. A escolha vale também para as páginas de múltiplas parcelas e temporal e para o índice de Holdridge.
 - Troncos sem DAP ficam fora da densidade e da área basal.
 - Troncos de espécie não reconhecida entram na densidade e na área basal, mas não na riqueza nem no IVI.

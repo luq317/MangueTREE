@@ -17,6 +17,8 @@ Single source for the reportlab layout, the Plotly adapter and the Matplotlib fa
 the PDF looks the same with or without Chrome/Chromium."""
 from __future__ import annotations
 
+from manguetree.calc import SPECIES_PALETTE
+
 # --- page (mm) --------------------------------------------------------------------------
 PAGE_W_MM, PAGE_H_MM = 210.0, 297.0
 MARGIN_TOP_MM, MARGIN_SIDE_MM, MARGIN_BOTTOM_MM = 18.0, 18.0, 16.0
@@ -43,12 +45,12 @@ LEADING_BODY = 1.5
 # --- species ----------------------------------------------------------------------------
 # fixed stacking and legend order of the three main species
 MAIN_SPECIES = ("Avicennia schaueriana", "Rhizophora mangle", "Laguncularia racemosa")
-SPECIES_COLORS = {"Avicennia schaueriana": NAVY,
-                  "Rhizophora mangle": TEAL,
-                  "Laguncularia racemosa": SAGE}
+# the three main Brazilian species come first in stacking order; colours as in the app charts
+SPECIES_COLORS = {sp: SPECIES_PALETTE[sp] for sp in ("Avicennia schaueriana", "Rhizophora mangle",
+                                                     "Laguncularia racemosa")}
 # other species, in the order they are met: fixed sequence, never the main three
 COMPLEMENTARY = ("#C9A227", "#8C5E3C", "#7B6FA8", "#D17A5B", "#4C78A8", "#9BB86B")
-SPECIES_FIXED_EXTRA = {"Conocarpus erectus": COMPLEMENTARY[0]}
+SPECIES_FIXED_EXTRA = {sp: c for sp, c in SPECIES_PALETTE.items() if sp not in SPECIES_COLORS}
 UNKNOWN_COLOR = "#94A3B8"            # unidentified / unknown species
 UNKNOWN_NAMES = ("indeterminada", "indeterminate", "unidentified", "unknown", "desconhecida", "")
 DEAD_FILL = WHITE                    # dead stems: white fill, outline in the species colour

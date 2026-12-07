@@ -63,7 +63,15 @@ def css(tab_icons=(), subtab_icons=()):
              for k, v in NAV_ICONS.items()]
     rules += [_before(f'[role="tablist"] [data-testid="stTab"][data-key="{i}"] p', name)
               for i, name in enumerate(tab_icons) if name]
+    # Streamlit before 1.60 draws tabs as buttons without data-key: same icons by position
+    old = '[data-baseweb="tab-list"] button[data-testid="stTab"]'
+    rules += [_before(f'{old}:nth-of-type({i + 1}) p', name)
+              for i, name in enumerate(tab_icons) if name]
     if subtab_icons:
+        old_sub = '[role="tabpanel"] ' + old
+        rules.append(f'{old_sub} p::before{{display:none;}}')
+        rules += [_before(f'[role="tabpanel"] {old}:nth-of-type({i + 1}) p', name)
+                  for i, name in enumerate(subtab_icons) if name]
         sub = '[role="tabpanel"] [role="tablist"] [data-testid="stTab"]'
         rules.append(f'{sub} p::before{{display:none;}}')
         rules += [_before(f'{sub}[data-key="{i}"] p', name)

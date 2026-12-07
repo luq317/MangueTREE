@@ -123,9 +123,9 @@ from manguetree.reports import theme, formatting, plotly_adapter, panel  # noqa:
 
 
 def test_fixed_species_palette_and_extras():
-    assert theme.species_color("Avicennia schaueriana") == "#1B365D"
-    assert theme.species_color("Rhizophora mangle (Viva)") == "#2A8C82"
-    assert theme.species_color("Laguncularia racemosa") == "#6E9476"
+    assert theme.species_color("Avicennia schaueriana") == "#8C564B"
+    assert theme.species_color("Rhizophora mangle (Viva)") == "#2CA02C"
+    assert theme.species_color("Laguncularia racemosa") == "#FF7F0E"
     assert theme.species_color("Conocarpus erectus") not in set(theme.SPECIES_COLORS.values())
     assert theme.species_color("Indeterminada") == theme.UNKNOWN_COLOR
     cores = theme.species_colors(["Foo bar", "Bar baz", "Conocarpus erectus"])
@@ -158,7 +158,7 @@ def test_adapter_keeps_screen_figure_and_user_choices():
     assert out.layout.separators == ",."
     assert out.layout.legend.orientation == "h" and out.layout.legend.y > 1
     assert out.layout.yaxis.type == "log" and tuple(out.layout.yaxis.range) == (0, 2)   # user choices kept
-    assert out.data[0].marker.color == "#2A8C82"                    # fixed palette
+    assert out.data[0].marker.color == "#2CA02C"                    # fixed palette
     assert out.data[1].marker.color == "#FFFFFF"                    # dead: white with outline
     assert fig.layout.title.text == "Mine" and fig.layout.width is None   # the screen copy is untouched
 

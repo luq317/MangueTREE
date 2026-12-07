@@ -3,7 +3,7 @@
 ## What you can save
 
 - **One chart as a picture:** camera icon on the chart (PNG).
-- **All charts of the tab:** **Figures of the open tab** in the sidebar (ZIP of PNG, 150 to 600 DPI).
+- **All charts of the tab:** **Figures of the open tab** in the sidebar (ZIP of PNG, 150 to 600 DPI). The ZIP name includes the tab name.
 - **The data of one chart:** **Chart table** button (Excel, CSV or TXT).
 - **Export tab:** PDF report in article format (with the charts of the screen itself and the data check at the end), Excel with all tables and CSV per table.
 

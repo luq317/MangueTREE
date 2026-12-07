@@ -52,6 +52,6 @@ Above the tabs a line shows the number of errors and warnings of the spreadsheet
 
 ## How to read
 
-- Height comes from live stems only. Canopy height is the mean of the 10 tallest live heights.
+- Height comes from live stems only. Canopy height is the mean of the 10 tallest live heights; the sidebar setting "Tallest trees in canopy height" changes it to 3. The choice also applies to the multiple plots and temporal pages and to the Holdridge index.
 - Stems without DBH are left out of density and basal area.
 - Stems of an unrecognised species count in density and basal area, but not in richness or IVI.

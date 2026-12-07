@@ -1,6 +1,6 @@
 # User guide
 
-This guide describes the MangueTREE app (version 1.3.1). For the engine as a library, see the Quick start in the [README](https://github.com/luq317/MangueTREE/blob/main/README.md). The formulas are in [methods.md](methods.md) and the file layout in [data-format.md](data-format.md).
+This guide describes the MangueTREE app (version 1.4.0). For the engine as a library, see the Quick start in the [README](https://github.com/luq317/MangueTREE/blob/main/README.md). The formulas are in [methods.md](methods.md) and the file layout in [data-format.md](data-format.md).
 
 ## Starting the app
 
@@ -16,9 +16,9 @@ The home page offers, before the choice of analysis, a **data template** (with "
 - **Species table.** An expander shows the table of species and aliases. You can edit it, add species, upload your own CSV with the same columns, or reset it.
 - **DBH class cutoffs.** Two cutoffs in cm (2.5 and 10 by default) that define three classes and the two Holdridge indices.
 - **Plot area.** Read from the file when possible. The default area (100 m²) is used only when the file has none, and the data check warns when that happens.
-- **Style.** Colour palette (MangueTREE keeps a colour per species; Lab and Greens recolour the species), the MangueTREE seal (lower right corner, outside the chart) and **Chart settings**: title and axis font, bar width, chart height and width (full width or a fixed width in pixels) for every chart of the page.
+- **Style.** Colour palette (MangueTREE, the default, gives each species its own colour in every chart; the other palettes recolour the species; PDF reports always use the MangueTREE colours), the MangueTREE seal (lower right corner, outside the chart) and **Chart settings**: title and axis font, bar width, chart height and width (full width or a fixed width in pixels) for every chart of the page.
 - **Adjust (on each chart).** Height, width, bar width and Y axis limits of that chart only. A fixed width is also the width of the saved PNG.
-- **Figures of the open tab.** Saves every chart of the open tab as PNG, in one ZIP, at the chosen resolution (150 to 600 DPI). The camera icon of each chart saves that chart alone.
+- **Figures of the open tab.** Saves every chart of the open tab as PNG, in one ZIP named after the tab, at the chosen resolution (150 to 600 DPI). The camera icon of each chart saves that chart alone.
 
 ## Data check
 
@@ -49,7 +49,7 @@ Upload one Excel file per plot, each sheet one survey (year). The year comes fro
 
 - **Evolution.** Any plot parameter over the years (DBH, heights, live, dead and total density and basal area, counts, mortality, Holdridge, richness, each DBH class, stems without DBH), as lines or columns, in separate charts or on two axes. With several plots: one line per plot or mean ± SD.
   In Evolution and Mortality, one row above the charts has the chart type, gaps, **Adjust charts** (axis limits of each chart separately, size and bar width) and **Chart tables** (pick which tables to download), so there are no per-chart buttons. Species always follow the same order in every chart: Rhizophora, Avicennia, Laguncularia, Conocarpus, others, unidentified last.
-- **By species.** Any species parameter (density and basal area live, dead and total, shares, DBH, heights, RD, RDo), opening on live + dead basal area (dead hatched). Lines, columns, stacked or 100% stacked, with optional values. With several plots: plots side by side, one species with the plots side by side, the difference between two plots, the mean, or one plot. The table under the chart shows the same data and says which.
+- **By species.** Any species parameter (density and basal area live, dead and total, shares, DBH, heights, RD, RDo), opening on live + dead basal area (dead hatched). The chart opens as stacked columns; 100% stacked, lines and columns are also available, with optional values. With several plots: plots side by side, one species with the plots side by side, the difference between two plots, the mean, or one plot. The table under the chart shows the same data and says which.
 - **Mortality.** Mortality in stems and in basal area, live and dead by species, and the number of stems without DBH in each year.
 - **Full series, Data check, Export.**
 - Years without a survey: columns are placed side by side by default; "Leave space for years without a survey" puts the gaps back.
@@ -68,7 +68,7 @@ Upload one Excel file per plot, each sheet one survey (year). The year comes fro
 - Per-hectare values are scaled from the plot area, so a wrong area changes every value.
 - A single plot has no frequency. Use several plots for the IVI.
 - Stems whose species could not be resolved count in density and basal area but not in richness or IVI.
-- Heights come from live stems only. Canopy height is the mean of the 10 tallest live heights ([methods.md](methods.md#6-decisions-and-adaptations)).
+- Heights come from live stems only. Canopy height is the mean of the 10 tallest live heights, or of the 3 tallest if you choose so in the sidebar ([methods.md](methods.md#6-decisions-and-adaptations)).
 - Stems without DBH are left out of density and basal area ([methods.md](methods.md#8-values-added-in-version-110)).
 
 ## Troubleshooting
