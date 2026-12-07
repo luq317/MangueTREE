@@ -129,3 +129,65 @@ def test_validate_minimal_columns_and_float_tree_id():
                        "condition": ["v"], "source_row": [5]})
     iss = validation.validate(df, RES)
     assert len(iss) == 1 and iss[0].tree_id == 3 and isinstance(iss[0].tree_id, int)
+
+
+# --- values out of the pattern of the sheet -------------------------------------------------
+
+def _stand(extra_dbh, extra_height, n=12, extra_cond="v"):
+    """n ordinary stems (DBH/height near 1) plus one stem under test, in the last row."""
+    return _df(dbh=[5.0 + 0.5 * k for k in range(n)] + [extra_dbh],
+               height=[5.0 + 0.5 * k for k in range(n)] + [extra_height],
+               condition=["v"] * n + [extra_cond])
+
+
+def _unusual(df, **kw):
+    return _of(validation.validate(df, RES, **kw), "unusual_value")
+
+
+def test_dbh_far_too_large_for_height_is_flagged():
+    hits = _unusual(_stand(80.0, 8.0))                      # D/H 10 times the sheet median
+    assert [(h.source_row, h.severity, h.params["variant"]) for h in hits] == [
+        (14, "warning", "dbh_height_high")]
+    assert "80 cm" in hits[0].detail and "10 times" in hits[0].detail
+
+
+def test_height_far_too_large_for_dbh_is_flagged():
+    hits = _unusual(_stand(6.0, 50.0))
+    assert [h.params["variant"] for h in hits] == ["dbh_height_low"]
+
+
+def test_moderate_ratio_is_not_flagged():
+    assert _unusual(_stand(24.0, 6.0)) == []                # 4 times the median, below 5
+
+
+def test_ratio_needs_ten_stems_with_both_values():
+    assert _unusual(_stand(80.0, 8.0, n=8)) == []
+
+
+def test_dead_stem_ratio_is_not_compared():
+    assert _unusual(_stand(30.0, 1.0, extra_cond="m")) == []
+
+
+def test_value_above_fixed_limit_is_reported_once():
+    issues = validation.validate(_stand(800.0, 8.0), RES)
+    assert len(_of(issues, "implausible_value")) == 1 and _of(issues, "unusual_value") == []
+
+
+def test_dbh_far_above_the_sheet_without_height_is_flagged():
+    df = _df(dbh=[5.0 + 0.1 * k for k in range(20)] + [60.0])
+    hits = _unusual(df)
+    assert [(h.source_row, h.params["variant"]) for h in hits] == [(22, "dbh_sheet")]
+
+
+def test_sheet_rule_needs_twenty_dbh():
+    assert _unusual(_df(dbh=[5.0] * 15 + [60.0])) == []
+
+
+def test_large_tree_with_proportional_height_is_not_flagged_by_size():
+    df = _df(dbh=[5.0] * 20 + [30.0], height=[5.0] * 20 + [25.0])
+    assert _unusual(df) == []
+
+
+def test_unusual_value_keeps_the_stem_in_the_calculation():
+    r = calc.analyze(_stand(80.0, 8.0), 100.0, RES)
+    assert r["summary"]["n_live"] == 13 and len(_of(r["issues"], "unusual_value")) == 1

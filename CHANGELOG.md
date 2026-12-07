@@ -14,6 +14,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Added
 
 - Sidebar setting "Tallest trees in canopy height" (10, the default, or 3) on the single plot, multiple plots and temporal pages. It sets the canopy height and the Holdridge complexity index, and the exported tables state the number used.
+- Data check: warning for values out of the pattern of the sheet (DBH that does not fit the height, or far above the other DBH values), such as a DBH typed ten times larger. The values are kept in the calculation.
 
 ### Fixed
 

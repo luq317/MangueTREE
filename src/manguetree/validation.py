@@ -70,6 +70,13 @@ class Limits:
     # likely in another unit (0.01 = one are in hectares) or mistyped
     area_min_m2: float = 10.0
     area_max_m2: float = 100000.0
+    # Values out of the pattern of the sheet. A stem is compared with the median DBH/height
+    # ratio of the sheet when enough stems have both values; otherwise its DBH is compared
+    # with the 90th percentile of the sheet (the 90th, so a few wrong values do not move it).
+    ratio_factor: float = 5.0
+    ratio_min_stems: int = 10
+    size_factor: float = 4.0
+    size_min_stems: int = 20
 
 
 def _catalog_key(prefix, kind, variant, lang):
@@ -119,6 +126,33 @@ def describe_action(issue, lang=None):
     return i18n.t(key, lang)
 
 
+def _unusual_values(dbh, height, dead_rows, limits):
+    """Yield ``(row, variant, params)`` for stems whose DBH or height does not fit the sheet.
+
+    Stems with a zero, negative or above-the-fixed-limit value are left out: they are
+    already reported as ``implausible_value``.
+    """
+    usable_d = dbh[(dbh > 0) & (dbh <= limits.dbh_max_cm)]
+    h_ok = height.notna() & (height > 0) & (height <= limits.height_max_m)
+    paired = [i for i in usable_d.index if h_ok.loc[i] and i not in dead_rows]
+    compared = set()
+    if len(paired) >= limits.ratio_min_stems:
+        ratio = usable_d.loc[paired] / height.loc[paired]
+        ratio = ratio / ratio.median()
+        compared = set(paired)
+        for i, q in ratio.items():
+            if q > limits.ratio_factor or q < 1 / limits.ratio_factor:
+                high = q > 1
+                yield i, ("dbh_height_high" if high else "dbh_height_low"), {
+                    "value": float(dbh.loc[i]), "height": float(height.loc[i]),
+                    "times": f"{q if high else 1 / q:.0f}"}
+    if len(usable_d) >= limits.size_min_stems:
+        p90 = float(usable_d.quantile(0.9))
+        for i, d in usable_d.items():
+            if i not in compared and d > limits.size_factor * p90:
+                yield i, "dbh_sheet", {"value": float(d), "times": f"{d / p90:.0f}"}
+
+
 def validate(df, resolver, limits=Limits(), missing_condition="exclude"):
     """Return the list of issues found in ``df`` (errors first, then by row).
 
@@ -156,6 +190,7 @@ def validate(df, resolver, limits=Limits(), missing_condition="exclude"):
     raw_height = col("_raw_height")
     recorded = {}            # row -> True when the row records a stem (DBH, text DBH or condition)
     species_codes = {}
+    dead_rows = set()
     for i in df.index:
         has_dbh = pd.notna(dbh.loc[i])
         if not is_blank(raw_dbh.loc[i]):
@@ -204,8 +239,13 @@ def validate(df, resolver, limits=Limits(), missing_condition="exclude"):
                     value=float(h), limit=float(limits.height_max_m))
         counted_dead = cond == "dead" or (cond is None and is_blank(raw_cond)
                                           and missing_condition == "dead" and has_dbh)
+        if counted_dead:
+            dead_rows.add(i)
         if counted_dead and pd.notna(h):
             add("dead_with_height", "warning", i, height=float(h))
+
+    for i, variant, params in _unusual_values(dbh, height, dead_rows, limits):
+        add("unusual_value", "warning", i, variant=variant, **params)
 
     # tree-level checks. A blank tree number means "same tree as the row above" (the number
     # is written only on the first stem), as in calc.structural_summary.

@@ -1230,12 +1230,17 @@
   "validation.detail.area_implausible.low": "área da parcela de {area} m², abaixo de {limit} m²: confira se não está em hectares ou digitada errado",
   "validation.detail.area_implausible.high": "área da parcela de {area} m², acima de {limit} m²: confira se não está em outra unidade ou digitada errado",
   "validation.action.area_implausible": "área usada como está",
+  "validation.action.unusual_value": "",
   "validation.detail.unknown_species.blank": "espécie em branco",
+  "validation.detail.unusual_value.dbh_height_high": "DAP {value} cm com altura {height} m: a razão DAP/altura é {times} vezes a mediana da planilha; confira os dois valores",
+  "validation.detail.unusual_value.dbh_height_low": "DAP {value} cm com altura {height} m: a razão DAP/altura é {times} vezes menor que a mediana da planilha; confira os dois valores",
+  "validation.detail.unusual_value.dbh_sheet": "DAP {value} cm é {times} vezes o percentil 90 da planilha; confira o valor",
   "validation.kind.unit_converted": "Unidade convertida",
   "validation.kind.area_invalid": "Área da parcela inválida",
   "validation.kind.area_implausible": "Área da parcela improvável",
   "validation.kind.rows_truncated": "Linhas além do limite",
   "validation.kind.merged_cells_filled": "Células mescladas",
   "validation.kind.formulas_without_value": "Fórmula sem valor gravado",
-  "validation.kind.no_heights": "Sem altura"
+  "validation.kind.no_heights": "Sem altura",
+  "validation.kind.unusual_value": "Valor fora do padrão da planilha"
 }

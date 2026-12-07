@@ -164,7 +164,7 @@ def test_merged_height_and_dbh_are_not_repeated():
 def test_new_warnings_have_labels_in_both_languages():
     from manguetree import i18n
     kinds = ["unit_converted", "area_invalid", "area_implausible", "rows_truncated",
-             "merged_cells_filled", "formulas_without_value", "no_heights"]
+             "merged_cells_filled", "formulas_without_value", "no_heights", "unusual_value"]
     for lang in ("pt", "en"):
         for k in kinds:
             assert f"validation.kind.{k}" in i18n.catalog(lang), (lang, k)

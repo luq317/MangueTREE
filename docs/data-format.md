@@ -70,6 +70,8 @@ The species and region table is provisional and awaits review by regional expert
 | `non_numeric_value` | error | DBH or height cell holds text that is not a number. | Stem excluded (DBH) or height excluded. |
 | `implausible_value` | error | DBH or height is zero or negative. | Stem excluded (DBH) or height excluded. |
 | `implausible_value` | warning | DBH above 150 cm or height above 60 m (default limits). | None. Check the value. |
+| `unusual_value` | warning | DBH/height ratio of a stem more than 5 times above or below the median of the sheet (at least 10 stems with both values; dead stems are not compared). | None. Check the values. |
+| `unusual_value` | warning | DBH more than 4 times the 90th percentile of the sheet, for a stem whose ratio was not compared (at least 20 DBH values). | None. Check the value. |
 | `dbh_without_condition` | error | DBH with no condition. | Excluded unless you choose live or dead. |
 | `unknown_condition` | error | Condition code not recognised. | Stem excluded. |
 | `condition_without_dbh` | warning | Condition with no DBH. | Excluded from density and basal area. |

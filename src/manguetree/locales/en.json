@@ -1230,12 +1230,17 @@
   "validation.detail.area_implausible.low": "plot area of {area} m², below {limit} m²: check that it is not in hectares or mistyped",
   "validation.detail.area_implausible.high": "plot area of {area} m², above {limit} m²: check that it is not in another unit or mistyped",
   "validation.action.area_implausible": "area used as it is",
+  "validation.action.unusual_value": "",
   "validation.detail.unknown_species.blank": "species is blank",
+  "validation.detail.unusual_value.dbh_height_high": "DBH {value} cm with height {height} m: DBH/height is {times} times the median of the sheet; check both values",
+  "validation.detail.unusual_value.dbh_height_low": "DBH {value} cm with height {height} m: DBH/height is {times} times smaller than the median of the sheet; check both values",
+  "validation.detail.unusual_value.dbh_sheet": "DBH {value} cm is {times} times the 90th percentile of the sheet; check the value",
   "validation.kind.unit_converted": "Unit converted",
   "validation.kind.area_invalid": "Invalid plot area",
   "validation.kind.area_implausible": "Unlikely plot area",
   "validation.kind.rows_truncated": "Rows beyond the limit",
   "validation.kind.merged_cells_filled": "Merged cells",
   "validation.kind.formulas_without_value": "Formula without stored value",
-  "validation.kind.no_heights": "No heights"
+  "validation.kind.no_heights": "No heights",
+  "validation.kind.unusual_value": "Value out of the pattern of the sheet"
 }
