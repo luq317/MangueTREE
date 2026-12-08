@@ -16,6 +16,8 @@
 
 **Ambiguous species (`Rh`, `Pe`).** Use the species code (`Rm`, `As`...) or register an alias in the species table.
 
+**Value out of the pattern of the sheet (warning).** The DBH does not fit the height of the same stem (the DBH/height ratio is more than 5 times above or below the median of the sheet) or is more than 5 times the 90th percentile of the DBH values. It is usually a misplaced decimal point or an extra digit, such as 120 instead of 12.0. The value stays in the calculation: check the field sheet and correct the spreadsheet. Genuinely large trees also trigger the warning. The comparison with the median needs at least 10 live stems with both DBH and height, and the one with the 90th percentile needs at least 20 DBH values.
+
 **Repeated tags or a number of stems different from the declared one.** These are warnings: check the field spreadsheet.
 
 **A year appears twice in the temporal analysis.** The values are averaged. Check that there are no repeated sheets.

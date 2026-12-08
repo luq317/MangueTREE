@@ -10,7 +10,8 @@ VALIDATION_SPECIES = [
     "Xylocarpus moluccensis", "Lumnitzera littorea", "Lumnitzera racemosa", "Aegiceras corniculatum",
     "Intsia bijuga", "Schinus terebinthifolius", "Myrsine cubana", "Ficus sp.", "Persea borbonia",
     "Annona glabra", "Baccharis sp.", "Sideroxylon foetidissimum"]
-ALL = list(load_species_table()["scientific_name"]) + VALIDATION_SPECIES
+# the validation species are now in the built-in table; keep each name once
+ALL = list(dict.fromkeys(list(load_species_table()["scientific_name"]) + VALIDATION_SPECIES))
 
 
 def test_every_species_has_its_own_colour():

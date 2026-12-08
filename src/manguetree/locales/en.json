@@ -618,6 +618,7 @@
   "region.BR_S_SE": "Brazil: South and Southeast",
   "region.CARIBBEAN_ATLANTIC": "Caribbean and Western Atlantic",
   "region.EASTERN_PACIFIC": "Eastern Pacific (Americas)",
+  "region.INDO_WEST_PACIFIC": "Indo-West Pacific (Asia, Australia, Africa)",
   "report.abstract": "Summary",
   "report.cap.dashboard": "Summary panel of the plot, as on screen.",
   "report.cap.map": "Plots with coordinates in the workbook, without a base map.",

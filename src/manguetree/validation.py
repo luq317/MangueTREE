@@ -75,7 +75,7 @@ class Limits:
     # with the 90th percentile of the sheet (the 90th, so a few wrong values do not move it).
     ratio_factor: float = 5.0
     ratio_min_stems: int = 10
-    size_factor: float = 4.0
+    size_factor: float = 5.0
     size_min_stems: int = 20
 
 

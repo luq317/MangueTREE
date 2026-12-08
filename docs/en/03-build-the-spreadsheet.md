@@ -43,7 +43,7 @@ Column names may be in Portuguese or English, with or without accents, in upper 
 ## Condition, species and area
 
 - **Condition.** Live: `v`, `vivo`, `viva`, `live`. Dead: `m`, `morto`, `morta`, `dead`. A stem with DBH and no condition is an error; by default it is left out, and the app lets you count it as live or as dead.
-- **Species.** Write the scientific name, the code or a registered alias. `Av` is always *Avicennia schaueriana* (use `Ag` for *A. germinans*), `Lg` is *Laguncularia racemosa* and `Rh` is *Rhizophora mangle* in Southeast and South Brazil. Species the app does not recognise appear in the check and are not counted as species.
+- **Species.** Write the scientific name, the code or a registered alias. `Av` is always *Avicennia schaueriana* (use `Ag` for *A. germinans*), `Lg` is *Laguncularia racemosa* and `Rh` is *Rhizophora mangle* in Southeast and South Brazil. Species the app does not recognise appear in the check and are not counted as species. Outside Brazil, choose the region in the sidebar: in the Indo-West Pacific, `Av`, `Rh`, `Br`, `Ce`, `Xy` and `Lu` are ambiguous, because each genus has more than one species there, and it is better to write the scientific name or the three-letter code of the species table.
 - **Plot area.** Write the value in m² in the sheet, next to a label such as `Plot area`, `Sampled area` or `plot_area_m2` (`1,000` is read as one thousand m²). If it is missing, the app uses the default area (100 m²) and **warns**, because the area scales every per-hectare value.
 - **Numbers.** A decimal comma (`12,6`) is accepted. A blank cell is a missing value.
 - **Units.** When a header states the unit, the app converts and warns: `DBH (mm)` becomes cm, `Height (cm)` becomes metres and `Area (ha)` becomes m². With no unit written, cm, m and m² apply.
@@ -57,5 +57,6 @@ Column names may be in Portuguese or English, with or without accents, in upper 
 - Mixing text into number columns (`12 cm`).
 - Missing plot area, zero, or in the wrong unit (use m² or write `ha` in the label or the value). An area below 10 m² or above 100,000 m² is flagged.
 - The same tag on more than one row.
+- A DBH typed with the decimal point in the wrong place (120 instead of 12.0). The app warns when a value is out of the pattern of the sheet, but does not correct it.
 
 See [Troubleshooting](10-troubleshooting.md) for what each warning means.

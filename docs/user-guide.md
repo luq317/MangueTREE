@@ -12,8 +12,8 @@ The home page offers, before the choice of analysis, a **data template** (with "
 
 ## Settings shared by the analysis pages
 
-- **Region.** Selects the species expected in your plots and how genus abbreviations are resolved. `Av` is always *Avicennia schaueriana* (write `Ag` for *A. germinans*); `Rh` is *Rhizophora mangle* in Brazil South and Southeast.
-- **Species table.** An expander shows the table of species and aliases. You can edit it, add species, upload your own CSV with the same columns, or reset it.
+- **Region.** Selects the species expected in your plots and how genus abbreviations are resolved. `Av` is always *Avicennia schaueriana* (write `Ag` for *A. germinans*); `Rh` is *Rhizophora mangle* in Brazil South and Southeast. There are five regions: Brazil (South and Southeast, North and Northeast), Caribbean and Western Atlantic, Eastern Pacific (Americas) and Indo-West Pacific (Asia, Australia, Africa).
+- **Species table.** An expander shows the table of species and aliases. You can edit it, add species, upload your own CSV with the same columns, or reset it. The default table has 34 taxa, including the 24 of the published data sets used to validate the app.
 - **DBH class cutoffs.** Two cutoffs in cm (2.5 and 10 by default) that define three classes and the two Holdridge indices.
 - **Plot area.** Read from the file when possible. The default area (100 m²) is used only when the file has none, and the data check warns when that happens.
 - **Style.** Colour palette (MangueTREE, the default, gives each species its own colour in every chart; the other palettes recolour the species; PDF reports always use the MangueTREE colours), the MangueTREE seal (lower right corner, outside the chart) and **Chart settings**: title and axis font, bar width, chart height and width (full width or a fixed width in pixels) for every chart of the page.
@@ -22,7 +22,7 @@ The home page offers, before the choice of analysis, a **data template** (with "
 
 ## Data check
 
-A line above the tabs gives the number of errors and warnings. The **Data check** tab (before Export) lists every issue with the spreadsheet row, a description and the action taken. When stems have a DBH and no condition, the tab asks whether to exclude them (default), count them as live or as dead. See [data-format.md](data-format.md#validation).
+A line above the tabs gives the number of errors and warnings. The **Data check** tab (before Export) lists every issue with the spreadsheet row, a description and the action taken. Values out of the pattern of the sheet (a DBH that does not fit the height, or far above the other DBH values) give a warning and stay in the calculation. When stems have a DBH and no condition, the tab asks whether to exclude them (default), count them as live or as dead. See [data-format.md](data-format.md#validation).
 
 ## Single plot
 
@@ -75,5 +75,6 @@ Upload one Excel file per plot, each sheet one survey (year). The year comes fro
 
 - *Header not found.* The sheet must have a row with tree identifier, species, DBH and condition within its first 25 rows; compare with the data template.
 - *Many unknown species.* Check the region, or add the aliases you use to the species table.
+- *Value out of the pattern of the sheet.* Check the DBH and the height on the field sheet; a misplaced decimal point is the usual cause.
 - *Area warning.* Add an area label and value to the sheet header, or give the area cell in the sidebar.
 - *A change does not show up (running from source).* Install the package in editable mode (`pip install -e .`) and restart the app.

@@ -13,8 +13,8 @@ At the top, the flag switches between Portuguese and English. Below it are the p
 
 ## Settings shared by the analyses
 
-- **Region.** Selects the species expected and how genus abbreviations are resolved.
-- **Species table.** A menu shows the table of species and aliases. You can edit it, add species, upload your own CSV or reset it.
+- **Region.** Selects the species expected and how genus abbreviations are resolved. The regions are Brazil (South and Southeast, North and Northeast), Caribbean and Western Atlantic, Eastern Pacific (Americas) and Indo-West Pacific (Asia, Australia, Africa).
+- **Species table.** A menu shows the table of species and aliases. You can edit it, add species, upload your own CSV or reset it. The default table has 34 taxa: the 10 of the Neotropics and the 24 of the published data sets used to validate the app (Thailand, India, Australia and Florida), which therefore need no table of their own.
 - **DBH class cutoffs.** Two values in cm (2.5 and 10 by default) that define three classes and the two Holdridge indices.
 - **Plot area.** Read from the spreadsheet when possible. The default area (100 m²) is used only when the spreadsheet has none, and the check warns.
 - **Height unit.** Metres or centimetres. It applies to tables, charts, exports and the PDF report.

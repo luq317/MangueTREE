@@ -191,3 +191,10 @@ def test_large_tree_with_proportional_height_is_not_flagged_by_size():
 def test_unusual_value_keeps_the_stem_in_the_calculation():
     r = calc.analyze(_stand(80.0, 8.0), 100.0, RES)
     assert r["summary"]["n_live"] == 13 and len(_of(r["issues"], "unusual_value")) == 1
+
+
+def test_dbh_four_times_the_90th_percentile_is_not_flagged_by_default():
+    # default k = 5: 4.5 times the 90th percentile stays silent, 6 times is flagged
+    base = [5.0 + 0.1 * k for k in range(20)]            # 90th percentile 6.71 cm
+    assert _unusual(_df(dbh=base + [30.0])) == []
+    assert len(_unusual(_df(dbh=base + [41.0]))) == 1

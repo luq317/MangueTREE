@@ -16,6 +16,8 @@
 
 **Espécie ambígua (`Rh`, `Pe`).** Use o código da espécie (`Rm`, `As`...) ou cadastre um apelido na tabela de espécies.
 
+**Valor fora do padrão da planilha (aviso).** O DAP não combina com a altura do mesmo tronco (a razão DAP/altura é mais de 5 vezes maior ou menor que a mediana da planilha) ou é mais de 5 vezes o percentil 90 dos DAP. Costuma ser vírgula no lugar errado ou dígito a mais, como 120 no lugar de 12,0. O valor continua no cálculo: confira na ficha de campo e corrija a planilha. Árvores grandes de verdade também geram o aviso. A comparação com a mediana só ocorre com pelo menos 10 troncos vivos com DAP e altura, e a com o percentil 90, com pelo menos 20 valores de DAP.
+
 **Etiquetas repetidas ou número de troncos diferente do declarado.** São avisos: confira a planilha de campo.
 
 **Um ano aparece duas vezes na análise temporal.** Os valores são tirados em média. Confira se não há folhas repetidas.

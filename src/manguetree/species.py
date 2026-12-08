@@ -14,8 +14,10 @@
 """
 species.py
 ==========
-Neotropical mangrove species table and the resolver that turns the species
-text typed in a field sheet into a scientific name.
+Mangrove species table and the resolver that turns the species text typed in a
+field sheet into a scientific name. The table holds the ten Neotropical taxa of
+the NEMA/UERJ protocol and the taxa of the published data sets used to validate
+the app (Thailand, India, Australia and Florida).
 
 The table (``data/species_neotropics.csv``) lists species, aliases and the
 regions where each occurs. Genus abbreviations (e.g. "Av") are resolved with
@@ -35,6 +37,7 @@ REGIONS = {
     "BR_N_NE": "Brazil: North and Northeast",
     "CARIBBEAN_ATLANTIC": "Caribbean and Western Atlantic",
     "EASTERN_PACIFIC": "Eastern Pacific (Americas)",
+    "INDO_WEST_PACIFIC": "Indo-West Pacific (Asia, Australia, Africa)",
 }
 
 _DATA = Path(__file__).parent / "data"

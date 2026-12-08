@@ -23,7 +23,7 @@ MangueTREE is a Python engine and a Streamlit app for the structural and phytoso
 - Exports: PDF reports, organised Excel tables, CSV files that open in Excel (Portuguese or English separators) and TXT, the table behind every chart, and every figure of a tab as PNG (ZIP, chosen DPI). Results with two decimals and heights in metres or centimetres.
 - Data template (Portuguese or English, Excel or CSV) on the home page.
 - Interface and exports in Portuguese and English.
-- Species table for the Neotropics (ten taxa, four regions) that users can edit and extend.
+- Species table with the ten Neotropical taxa and the 24 taxa of the data sets used to validate the app (Thailand, India, Australia, Florida), in five regions; users can edit and extend it.
 
 ## Download
 
