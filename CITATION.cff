@@ -5,6 +5,7 @@ abstract: "Python engine and Streamlit app that computes forest structure, phyto
 type: software
 version: 1.4.0
 date-released: 2026-12-07
+doi: 10.5281/zenodo.24960875
 license: GPL-3.0-or-later
 repository-code: "https://github.com/luq317/MangueTREE"
 authors:

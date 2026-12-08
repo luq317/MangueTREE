@@ -113,9 +113,9 @@ The `data/` folder holds permanent-plot data from the Guaratiba mangrove (Rio de
 
 ## How to cite
 
-The software has no DOI yet; it will be added here after the Zenodo release. Until then, cite:
+Version 1.4.0 is archived on Zenodo ([10.5281/zenodo.24960875](https://doi.org/10.5281/zenodo.24960875)). Please cite:
 
-> Pereira LS, Motta LL, Matta TC, Chaves FO, Soares MLG (2026). MangueTREE v1.4.0. https://github.com/luq317/MangueTREE
+> Pereira LS, Motta LL, Matta TC, Chaves FO, Soares MLG (2026). MangueTREE v1.4.0. Zenodo. https://doi.org/10.5281/zenodo.24960875
 
 ```bibtex
 @software{pereira2026manguetree,
@@ -123,6 +123,7 @@ The software has no DOI yet; it will be added here after the Zenodo release. Unt
   title   = {{MangueTREE: structural and phytosociological analysis of mangrove forest plots}},
   version = {1.4.0},
   year    = {2026},
+  doi     = {10.5281/zenodo.24960875},
   url     = {https://github.com/luq317/MangueTREE}
 }
 ```
